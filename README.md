@@ -1,97 +1,54 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# PulseRoute: Offline-First Last-Mile Delivery App
 
-# Getting Started
+PulseRoute is a high-performance React Native application designed for last-mile delivery couriers working in challenging cellular dead zones. It features an offline-first sync queue, live telemetry simulation, and fluid interactions.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🚀 Key Features
 
-## Step 1: Start Metro
+*   **Sticky Network Status Indicator**: Toggle manually between **Online** and **Offline** modes in the header.
+*   **Reset Feed Button**: Tap "Reset Feed" at any time to clear the MMKV cache and return all packages back to Pending.
+*   **Virtualized Run-Sheet Feed**: Renders assigned packages using `@shopify/flash-list` for a fluid 60 FPS scrolling experience.
+*   **Swipe Gestures (Screen 1)**: Swipe right to complete delivery; swipe left to fail delivery (triggers a confirmation prompt).
+*   **Direct Tap Actions (Screen 2)**: Action buttons ("Complete Delivery" and "Mark Failed") inside the Detail screen for easy click testing.
+*   **Live Tracking Map (Online)**: A real-time updating map powered by LeafletJS and OpenStreetMap.
+*   **Vector Radar Canvas (Offline)**: A local HTML canvas radar sweep displaying live GPS telemetry offline without loading errors.
+*   **Write Throughput Action Terminal**: Prints real-time database metrics like write latency (`W: 0.12ms`) and payload size.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## 🛠️ Architecture & Tech Stack
 
+1.  **Framework**: React Native with TypeScript.
+2.  **Navigation**: React Navigation (Native Stack).
+3.  **Local Storage**: React Native MMKV (JSI-powered high-speed key-value storage).
+4.  **State Management**: Zustand (backed by MMKV for sync queue).
+5.  **Animations**: React Native Reanimated + Gesture Handler (runs on UI thread).
+
+### Design Decision Highlights
+- **MMKV for Storage**: MMKV is chosen over SQLite or WatermelonDB because JSI writes take `< 0.15ms`. This allows the 500ms telemetry write loop to run safely within the 16ms frame budget, avoiding UI thread stutters.
+- **WebView Glitch Fix**: Memoized the WebView source prop to prevent native WebView reloads during coordinate updates.
+- **Offline Safety**: Sequential synchronization queue using a sequential processor with a Max-3-retry backoff strategy to maintain chronological transaction order when coming online.
+
+---
+
+## 🏃 Getting Started
+
+### Prerequisites
+Make sure your [React Native Environment Setup](https://reactnative.dev/docs/environment-setup) is complete.
+
+### Step 1: Start the Metro Bundler
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+npm install
+npm start -- --reset-cache
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
+### Step 2: Build & Run the App (Android)
+Ensure an Android emulator is running or a device is connected:
 ```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+### Step 3: Test Actions
+- Tap **"Reset Feed"** in the header to return all packages to their initial state.
+- Swipe right/left on list items or tap into details to complete/fail deliveries.
+- Turn the **"Offline"** switch ON, complete some deliveries (they will queue as *Pending Sync*), and turn it OFF to see them automatically sync to the server.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
